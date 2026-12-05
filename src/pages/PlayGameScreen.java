@@ -2,13 +2,18 @@
 package pages;
 
 import core.*;
+import java.awt.Point;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Stack;
 
 class Hand {
-    private List<Card> cards = new ArrayList<>();
+    private List<Card> cards;
+
+    public Hand() {
+        this.cards = new ArrayList<>();
+    }
 
     public void AddCard(Card card) {
         this.cards.add(card);
@@ -16,7 +21,7 @@ class Hand {
 
     public void DiscardHand() {
         this.cards.clear();
-        this.cards = null;
+        this.cards = new ArrayList<>();
     }
 
     public int[] Value() {
@@ -31,6 +36,10 @@ class Hand {
             }
         }
         return current_value;
+    }
+
+    public String RenderCards() {
+        return Card.getStackedCards(cards.toArray(Card[]::new));
     }
 }
 
@@ -75,7 +84,7 @@ public class PlayGameScreen extends Screen {
         dealer_hand.DiscardHand();
         player_hand.DiscardHand();
         ShuffleIntoStack();
-        
+
         Card[] got_cards = new Card[]{
             DrawCard(),
             DrawCard(),
@@ -93,7 +102,7 @@ public class PlayGameScreen extends Screen {
         player_hand.AddCard(got_cards[3]);
     }
 
-    public PlayGameScreen(ScreenSize screen_size) {
+    public PlayGameScreen(Point screen_size) {
         super(screen_size);
         InitializeCardDeck();
     }
@@ -101,6 +110,8 @@ public class PlayGameScreen extends Screen {
     @Override
     protected void Page() {
         InitializeGame();
+        System.out.println(dealer_hand.RenderCards());
+        System.out.println(player_hand.RenderCards());
 
     }
 }

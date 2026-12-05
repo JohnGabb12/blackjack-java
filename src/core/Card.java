@@ -84,9 +84,9 @@ public class Card {
 
     public String getCard() {
         String card_string = "+" + "-".repeat(12) + "+";
-        card_string += "\n| " + (this.rank + " ".repeat(!(this.rank.equals("10")) ? 10 : 9)) + "|";
-        card_string += "\n|" + " ".repeat(12) + "|";
-        card_string += "\n|" + " ".repeat(12) + "|\n";
+        card_string += "\n|" + (is_hidden ? "/" : " ") + (is_hidden ? "/".repeat(11) : (this.rank + " ".repeat(!(this.rank.equals("10")) ? 10 : 9))) + "|";
+        card_string += "\n|" + (is_hidden ? "/" : " ").repeat(12) + "|";
+        card_string += "\n|" + (is_hidden ? "/" : " ").repeat(12) + "|\n";
         card_string += new String[]{
             "",
             SuiteSymbols.SPADE_SYMBOL,
@@ -94,11 +94,11 @@ public class Card {
             SuiteSymbols.HEART_SYMBOL,
             SuiteSymbols.CLUB_SYMBOL
         }[this.suite <= 4 ? Math.max(0, this.suite) : 0].lines().map(symbol_lines -> {
-            return "|" + " ".repeat(3) + symbol_lines + " ".repeat(3) + "|";
+            return "|" + (is_hidden ? "/" : " ").repeat(3) + (is_hidden ? "/".repeat(symbol_lines.length()) : symbol_lines) + (is_hidden ? "/" : " ").repeat(3) + "|";
         }).collect(Collectors.joining("\n"));
-        card_string += "\n|" + " ".repeat(12) + "|";
-        card_string += "\n|" + " ".repeat(12) + "|";
-        card_string += "\n|" + (" ".repeat(!(this.rank.equals("10")) ? 10 : 9) + this.rank) + " |";
+        card_string += "\n|" + (is_hidden ? "/" : " ").repeat(12) + "|";
+        card_string += "\n|" + (is_hidden ? "/" : " ").repeat(12) + "|";
+        card_string += "\n|" + (is_hidden ? "/".repeat(11) : (" ".repeat(!(this.rank.equals("10")) ? 10 : 9) + this.rank)) + (is_hidden ? "/" : " ") + "|";
         card_string += "\n+" + "-".repeat(12) + "+";
 
         return card_string;
@@ -106,9 +106,9 @@ public class Card {
 
     public String getSmallCard() {
         String card_string = "+" + "-".repeat(10) + "+";
-        card_string += "\n| " + (this.rank + " ".repeat(!(this.rank.equals("10")) ? 8 : 7)) + "|";
-        card_string += "\n|" + " ".repeat(10) + "|";
-        card_string += "\n|" + " ".repeat(10) + "|\n";
+        card_string += "\n|" + (is_hidden ? "/" : " ") + (is_hidden ? "/".repeat(10) : (this.rank + " ".repeat(!(this.rank.equals("10")) ? 8 : 7))) + "|";
+        card_string += "\n|" + (is_hidden ? "/" : " ").repeat(10) + "|";
+        card_string += "\n|" + (is_hidden ? "/" : " ").repeat(10) + "|\n";
         card_string += new String[]{
             "",
             SuiteSymbols.SPADE_SYMBOL_SMALL,
@@ -116,56 +116,56 @@ public class Card {
             SuiteSymbols.HEART_SYMBOL_SMALL,
             SuiteSymbols.CLUB_SYMBOL_SMALL
         }[this.suite <= 4 ? Math.max(0, this.suite) : 0].lines().map(symbol_lines -> {
-            return "|" + " ".repeat(3) + symbol_lines + " ".repeat(3) + "|";
+            return "|" + (is_hidden ? "/" : " ").repeat(3) + (is_hidden ? "/".repeat(symbol_lines.length()) : symbol_lines) + (is_hidden ? "/" : " ").repeat(3) + "|";
         }).collect(Collectors.joining("\n"));
-        card_string += "\n|" + " ".repeat(10) + "|";
-        card_string += "\n|" + " ".repeat(10) + "|";
-        card_string += "\n|" + (" ".repeat(!(this.rank.equals("10")) ? 8 : 7) + this.rank) + " |";
+        card_string += "\n|" + (is_hidden ? "/" : " ").repeat(10) + "|";
+        card_string += "\n|" + (is_hidden ? "/" : " ").repeat(10) + "|";
+        card_string += "\n|" + (is_hidden ? "/".repeat(10) : (" ".repeat(!(this.rank.equals("10")) ? 8 : 7) + this.rank)) + (is_hidden ? "/" : " ") + "|";
         card_string += "\n+" + "-".repeat(10) + "+";
 
         return card_string;
     }
 
     public static String getStackedCards(Card[] cards_to_render) {
-    if (cards_to_render == null || cards_to_render.length == 0) {
-        return "";
-    }
-
-    final int OFFSET = 3;
-
-    String[][] rendered = new String[cards_to_render.length][];
-    int card_height = 0;
-    int card_width = 0;
-    for (int i = 0; i < cards_to_render.length; i++) {
-        rendered[i] = cards_to_render[i].getCard().split("\n");
-        card_height = Math.max(card_height, rendered[i].length);
-        for (String line : rendered[i]) {
-            card_width = Math.max(card_width, line.length());
+        if (cards_to_render == null || cards_to_render.length == 0) {
+            return "";
         }
-    }
 
-    int rows = card_height + OFFSET * (cards_to_render.length - 1);
-    int cols = card_width + OFFSET * (cards_to_render.length - 1);
-    char[][] grid = new char[rows][cols];
-    for (char[] row : grid) {
-        Arrays.fill(row, ' ');
-    }
+        final int OFFSET = 3;
 
-    for (int i = 0; i < rendered.length; i++) {
-        int top = i * OFFSET;
-        int left = i * OFFSET;
-        for (int r = 0; r < rendered[i].length; r++) {
-            String line = rendered[i][r];
-            for (int c = 0; c < line.length(); c++) {
-                grid[top + r][left + c] = line.charAt(c);
+        String[][] rendered = new String[cards_to_render.length][];
+        int card_height = 0;
+        int card_width = 0;
+        for (int i = 0; i < cards_to_render.length; i++) {
+            rendered[i] = cards_to_render[i].getCard().split("\n");
+            card_height = Math.max(card_height, rendered[i].length);
+            for (String line : rendered[i]) {
+                card_width = Math.max(card_width, line.length());
             }
         }
-    }
 
-    String[] lines = new String[rows];
-    for (int r = 0; r < rows; r++) {
-        lines[r] = new String(grid[r]).stripTrailing();
+        int rows = card_height + OFFSET * (cards_to_render.length - 1);
+        int cols = card_width + OFFSET * (cards_to_render.length - 1);
+        char[][] grid = new char[rows][cols];
+        for (char[] row : grid) {
+            Arrays.fill(row, ' ');
+        }
+
+        for (int i = 0; i < rendered.length; i++) {
+            int top = i * OFFSET;
+            int left = i * OFFSET;
+            for (int r = 0; r < rendered[i].length; r++) {
+                String line = rendered[i][r];
+                for (int c = 0; c < line.length(); c++) {
+                    grid[top + r][left + c] = line.charAt(c);
+                }
+            }
+        }
+
+        String[] lines = new String[rows];
+        for (int r = 0; r < rows; r++) {
+            lines[r] = new String(grid[r]).stripTrailing();
+        }
+        return String.join("\n", lines);
     }
-    return String.join("\n", lines);
-}
 }

@@ -2,11 +2,12 @@
 package pages;
 
 import core.*;
+import java.awt.Point;
 import utils.*;
 
 public class NewGameScreen extends Screen {
 
-    public NewGameScreen(ScreenSize screen_size) {
+    public NewGameScreen(Point screen_size) {
         super(screen_size);
     }
 
@@ -21,8 +22,12 @@ public class NewGameScreen extends Screen {
 
     @Override
     protected void Page() {
-        String centered_text = Display.centerString(BLACKJACK_GAME_BANNER + "\n\n\nPress Enter to Start.", getSize().width(), getSize().height());
+        String centered_text = Display.centerString(BLACKJACK_GAME_BANNER + "\n\n\nPress Enter to Start.", getSize().x, getSize().y);
 
-        System.out.println(centered_text);
+        UIObject[] ui_objects = new UIObject[]{
+            new UIObject(new Point(0,0), centered_text)
+        };
+
+        Screen.renderScreen(this, ui_objects);
     }
 }

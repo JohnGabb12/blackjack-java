@@ -1,8 +1,8 @@
-import core.*;
+import java.awt.Point;
 import pages.*;
 
 public class Main {
-    public static final ScreenSize SCREEN_SIZE = new ScreenSize(80,25);
+    public static final Point SCREEN_SIZE = new Point(80,25);
     
     public static void main(String[] args) {
         NewGameScreen s = new NewGameScreen(SCREEN_SIZE);
