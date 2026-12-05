@@ -56,12 +56,14 @@ public class Card {
     private final String rank;
     private final int value;
     private final boolean is_ace;
+    public boolean is_hidden;
 
     public Card(int suite, String rank, int value, boolean is_ace) {
         this.suite = suite;
         this.rank = rank;
         this.value = value;
         this.is_ace = is_ace;
+        this.is_hidden = true;
     }
 
     public String getSuite() {
