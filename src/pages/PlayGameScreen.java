@@ -107,11 +107,18 @@ public class PlayGameScreen extends Screen {
         InitializeCardDeck();
     }
 
+    private final UIObject dealer_ui_object = new UIObject(new Point(0,0),"");
+    private final UIObject player_ui_object = new UIObject(new Point(this.getSize().x / 2,0),"");
+
+    private final List<UIObject> screen_ui = new ArrayList<>(List.of(dealer_ui_object,player_ui_object));
+
     @Override
     protected void Page() {
         InitializeGame();
-        System.out.println(dealer_hand.RenderCards());
-        System.out.println(player_hand.RenderCards());
 
+        dealer_ui_object.setContent(dealer_hand.RenderCards());
+        player_ui_object.setContent(player_hand.RenderCards());
+
+        Screen.renderScreen(this, screen_ui.toArray(UIObject[]::new));
     }
 }

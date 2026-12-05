@@ -46,10 +46,9 @@ public abstract class Screen {
                     String line = lines[y_offset];
                     for (int x_offset = 0; x_offset < line.length(); x_offset++) {
                         int x = obj.getPosition().x + x_offset;
-                        if (x < 0 || x >= current_screen_size.x) {
-                            continue;
+                        if (x >= 0 && x < current_screen_size.x) {
+                            buffer[y][x] = line.charAt(x_offset);
                         }
-                        buffer[y][x] = line.charAt(x);
                     }
                 }
             }
@@ -72,7 +71,6 @@ public abstract class Screen {
     }
 
     public void displayScreen() {
-        Display.clearScreen();
         Page();
         Display.awaitEnter();
     }
