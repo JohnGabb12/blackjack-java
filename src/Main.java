@@ -4,6 +4,8 @@ import pages.*;
 public class Main {
     public static final Point SCREEN_SIZE = new Point(80,25);
     
+    public static int repeats = 0;
+
     private static void game() {
         NewGameScreen s = new NewGameScreen(SCREEN_SIZE);
         PlayGameScreen p = new PlayGameScreen(SCREEN_SIZE);
@@ -11,6 +13,9 @@ public class Main {
         s.displayScreen();
         p.displayScreen();
 
+        if (repeats > 1000) {
+            return;
+        }
         game();
     }
 

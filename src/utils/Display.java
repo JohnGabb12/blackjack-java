@@ -43,7 +43,6 @@ public class Display {
         } catch (IOException | InterruptedException e) {
             for (int i = 0; i < 50; i++) {
                 System.out.println(); // fallback
-
             }
         }
     }
