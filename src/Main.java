@@ -1,25 +1,47 @@
+
 import java.awt.Point;
 import pages.*;
 
-public class Main {
-    public static final Point SCREEN_SIZE = new Point(80,25);
-    
-    public static int repeats = 0;
+/*
 
-    private static void game() {
+class Main is the entry point of the application
+
+The current system recursively creates 1000 games.
+
+ */
+public class Main {
+
+    // Point SCREEN_SIZE contains x and y character size instead of pixels.
+    public static final Point SCREEN_SIZE = new Point(80, 25);
+
+    /*
+    
+    void game(int repeat) creates a game with screens as scenes.
+    Each screen uses the screen size to render them.
+
+    - int repeat : Counts how many games to play.
+    
+     */
+    private static void game(int repeat) {
         NewGameScreen s = new NewGameScreen(SCREEN_SIZE);
         PlayGameScreen p = new PlayGameScreen(SCREEN_SIZE);
 
         s.displayScreen();
         p.displayScreen();
 
-        if (repeats > 1000) {
+        if (repeat > 0) {
             return;
         }
-        game();
+
+        game(repeat--);
     }
 
+    /*
+    
+    void main(String[] args) is the main method.
+
+     */
     public static void main(String[] args) {
-        game();
+        game(1000);
     }
 }

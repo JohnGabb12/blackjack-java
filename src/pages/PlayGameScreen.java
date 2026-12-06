@@ -182,7 +182,6 @@ public class PlayGameScreen extends Screen {
     private final List<UIObject> screen_ui = new ArrayList<>(List.of(
             dealer_ui_object,
             player_ui_object,
-            UIObject.create(this.getSize().x, 0, "|\n".repeat(this.getSize().y)).setOffset(new Point(-1, 0)),
             UIObject.create(this.getSize().x / 2, 0, "Dealer Hand:").setAnchor(new Point2D.Float(0.5f, 0.0f)),
             UIObject.create(this.getSize().x / 2, (this.getSize().y / 2) + 4, "Your Hand:").setAnchor(new Point2D.Float(0.5f, 0.0f)),
             dealer_score,
@@ -195,10 +194,10 @@ public class PlayGameScreen extends Screen {
         if (current_value[0] != current_value[1]) {
             if (current_value[0] > 21 && current_value[1] > 21) {
                 dealer_string = "Bust";
-            } else if (current_value[1] > 21) {
-                dealer_string = String.valueOf(current_value[0]);
             } else if (current_value[0] == 21 || current_value[1] == 21) {
                 dealer_string = "Blackjack";
+            } else if (current_value[1] > 21) {
+                dealer_string = String.valueOf(current_value[0]);
             } else {
                 dealer_string = String.valueOf(current_value[0]) + "/" + String.valueOf(current_value[1]);
             }
@@ -237,11 +236,11 @@ public class PlayGameScreen extends Screen {
 
             Screen.renderScreen(this, screen_ui.toArray(UIObject[]::new));
 
-            if ("Bust".equals(current_player_string) || "Jackpot".equals(current_dealer_string)) {
+            if ("Bust".equals(current_player_string) || "Blackjack".equals(current_dealer_string)) {
                 this.player_turn = false;
                 game_standing = GameStandings.DEALER;
                 break;
-            } else if ("Bust".equals(current_dealer_string) || "Jackpot".equals(current_player_string)) {
+            } else if ("Bust".equals(current_dealer_string) || "Blackjack".equals(current_player_string)) {
                 this.player_turn = false;
                 game_standing = GameStandings.PLAYER;
                 break;
