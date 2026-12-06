@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Stack;
+import utils.*;
 
 class Hand {
     private List<Card> cards;
@@ -107,17 +108,21 @@ public class PlayGameScreen extends Screen {
         InitializeCardDeck();
     }
 
-    private final UIObject dealer_ui_object = new UIObject(new Point(0,0),"");
-    private final UIObject player_ui_object = new UIObject(new Point(this.getSize().x / 2,0),"");
+    private final UIObject dealer_ui_object = new UIObject(new Point(this.getSize().x / 2, 0),"");
+    private final UIObject player_ui_object = new UIObject(new Point(this.getSize().x / 2, 0),"");
 
     private final List<UIObject> screen_ui = new ArrayList<>(List.of(dealer_ui_object,player_ui_object));
 
     @Override
     protected void Page() {
         InitializeGame();
+        String dealer_hand_rendered = dealer_hand.RenderCards();
+        String player_hand_rendered = player_hand.RenderCards();
 
-        dealer_ui_object.setContent(dealer_hand.RenderCards());
-        player_ui_object.setContent(player_hand.RenderCards());
+        screen_ui.add(new UIObject(new Point(this.getSize().x,0), "|\n".repeat(this.getSize().y), new Point(-1,0)));
+
+        dealer_ui_object.setContent(dealer_hand_rendered).setOffset(new Point(-Display.maxLengthOfLine(dealer_hand_rendered) / 2, 0));
+        player_ui_object.setContent(player_hand_rendered).setOffset(new Point(-Display.maxLengthOfLine(dealer_hand_rendered) / 2, (this.getSize().y / 2) + 3));
 
         Screen.renderScreen(this, screen_ui.toArray(UIObject[]::new));
     }

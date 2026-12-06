@@ -131,13 +131,13 @@ public class Card {
             return "";
         }
 
-        final int OFFSET = 3;
+        final int OFFSET = 2;
 
         String[][] rendered = new String[cards_to_render.length][];
         int card_height = 0;
         int card_width = 0;
         for (int i = 0; i < cards_to_render.length; i++) {
-            rendered[i] = cards_to_render[i].getCard().split("\n");
+            rendered[i] = cards_to_render[i].getSmallCard().split("\n");
             card_height = Math.max(card_height, rendered[i].length);
             for (String line : rendered[i]) {
                 card_width = Math.max(card_width, line.length());

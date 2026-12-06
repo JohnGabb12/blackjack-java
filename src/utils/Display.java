@@ -41,10 +41,19 @@ public class Display {
                 new ProcessBuilder("clear").inheritIO().start().waitFor();
             }
         } catch (IOException | InterruptedException e) {
-            for (int i = 0; i < 50; i++) System.out.println(); // fallback
-        }
+            for (int i = 0; i < 50; i++) {
+                System.out.println(); // fallback
+
+                    }}
     }
-    
+
+    public static int maxLengthOfLine(String text) {
+        if (text == null) {
+            return 0;
+        }
+        return text.lines().mapToInt(String::length).max().orElse(0);
+    }
+
     public static void display(String text) {
         System.out.println(text);
     }

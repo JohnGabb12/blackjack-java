@@ -38,14 +38,14 @@ public abstract class Screen {
                 String[] lines = obj.getContent().lines().toArray(String[]::new);
 
                 for (int y_offset = 0; y_offset < lines.length; y_offset++) {
-                    int y = obj.getPosition().y + y_offset;
+                    int y = obj.getPosition().y + y_offset + obj.getOffset().y;
                     if (y < 0 || y >= current_screen_size.y) {
                         continue;
                     }
 
                     String line = lines[y_offset];
                     for (int x_offset = 0; x_offset < line.length(); x_offset++) {
-                        int x = obj.getPosition().x + x_offset;
+                        int x = obj.getPosition().x + x_offset + obj.getOffset().x;
                         if (x >= 0 && x < current_screen_size.x) {
                             buffer[y][x] = line.charAt(x_offset);
                         }
