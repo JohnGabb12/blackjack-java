@@ -33,6 +33,10 @@ class Hand {
         this.cards = new ArrayList<>();
     }
 
+    public Card getLatestCard() {
+        return this.cards.getLast();
+    }
+
     public int[] Value() {
         int[] current_value = new int[2];
         for (Card card : this.cards) {
@@ -55,7 +59,7 @@ class Hand {
         if (current_value[1] > 21) {
             return current_value[0];
         }
-        return current_value[0];
+        return current_value[1];
     }
 
     public String renderCards() {
@@ -186,19 +190,23 @@ public class PlayGameScreen extends Screen {
     ));
 
     private String getValueStringHand(int[] current_value) {
-        String dealer_string = "";
+        String dealer_string = String.valueOf(current_value[0]);
 
         if (current_value[0] != current_value[1]) {
             if (current_value[0] > 21 && current_value[1] > 21) {
                 dealer_string = "Bust";
-            } else if (current_value[0] > 21) {
-                dealer_string = String.valueOf(current_value[1]);
             } else if (current_value[1] > 21) {
                 dealer_string = String.valueOf(current_value[0]);
             } else if (current_value[0] == 21 || current_value[1] == 21) {
                 dealer_string = "Blackjack";
             } else {
                 dealer_string = String.valueOf(current_value[0]) + "/" + String.valueOf(current_value[1]);
+            }
+        } else {
+            if (current_value[0] > 21) {
+                dealer_string = "Bust";
+            } else if (current_value[0] == 21) {
+                dealer_string = "Blackjack";
             }
         }
         return dealer_string;
@@ -268,22 +276,25 @@ public class PlayGameScreen extends Screen {
                         input_valid = true;
                         if (is_stand) {
                             this.player_stand = true;
-                            screen_ui.add(UIObject.create(this.getSize().x / 2, this.getSize().y, " Press enter to continue: ").setAnchor(new Point2D.Float(0.5f, 1)));
+                            screen_ui.add(UIObject.create(this.getSize().x / 2, this.getSize().y, " Press enter to continue ").setAnchor(new Point2D.Float(0.5f, 1)).setOpaque(true));
+                            dealer_hand.getLatestCard().flipCard();
                         } else {
-                            player_hand.AddCard(DrawCard());
+                            player_hand.AddCard(DrawCard().flipCard());
                         }
                     }
                 }
             } else {
                 Display.awaitEnter();
-                dealer_hand.AddCard(DrawCard());
+                dealer_hand.AddCard(DrawCard().flipCard());
             }
         }
+        Display.awaitEnter();
+
 
         screen_ui.clear();
         UIObject standing_obj = UIObject.create(this.getSize().x / 2, this.getSize().y / 2, "").setAnchor(new Point2D.Float(0.5f, 0.5f));
         screen_ui.add(standing_obj);
-        screen_ui.add(UIObject.create(this.getSize().x / 2, this.getSize().y, " Press enter to continue: ").setAnchor(new Point2D.Float(0.5f, 1f)));
+        screen_ui.add(UIObject.create(this.getSize().x / 2, this.getSize().y, " Press enter to continue ").setAnchor(new Point2D.Float(0.5f, 1f)).setOpaque(true));
         switch (game_standing) {
             case GameStandings.DEALER ->
                 standing_obj.setContent(you_lose_banner);
@@ -296,5 +307,6 @@ public class PlayGameScreen extends Screen {
             default ->
                 throw new AssertionError("standings a problem"); // what
         }
+        Screen.renderScreen(this, screen_ui.toArray(UIObject[]::new));
     }
 }
