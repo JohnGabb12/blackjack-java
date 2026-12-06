@@ -82,6 +82,11 @@ public class Card {
         }
     }
 
+    public Card flipCard() {
+        this.is_hidden = !this.is_hidden;
+        return this;
+    }
+
     public String getCard() {
         String card_string = "+" + "-".repeat(12) + "+";
         card_string += "\n|" + (is_hidden ? "/" : " ") + (is_hidden ? "/".repeat(11) : (this.rank + " ".repeat(!(this.rank.equals("10")) ? 10 : 9))) + "|";
@@ -126,12 +131,10 @@ public class Card {
         return card_string;
     }
 
-    public static String getStackedCards(Card[] cards_to_render) {
+    public static String getStackedCards(Card[] cards_to_render, int x_offset, int y_offset) {
         if (cards_to_render == null || cards_to_render.length == 0) {
             return "";
         }
-
-        final int OFFSET = 2;
 
         String[][] rendered = new String[cards_to_render.length][];
         int card_height = 0;
@@ -144,16 +147,16 @@ public class Card {
             }
         }
 
-        int rows = card_height + OFFSET * (cards_to_render.length - 1);
-        int cols = card_width + OFFSET * (cards_to_render.length - 1);
+        int rows = card_height + y_offset * (cards_to_render.length - 1);
+        int cols = card_width + x_offset * (cards_to_render.length - 1);
         char[][] grid = new char[rows][cols];
         for (char[] row : grid) {
             Arrays.fill(row, ' ');
         }
 
         for (int i = 0; i < rendered.length; i++) {
-            int top = i * OFFSET;
-            int left = i * OFFSET;
+            int top = i * y_offset;
+            int left = i * x_offset;
             for (int r = 0; r < rendered[i].length; r++) {
                 String line = rendered[i][r];
                 for (int c = 0; c < line.length(); c++) {

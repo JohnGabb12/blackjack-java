@@ -3,13 +3,14 @@ package pages;
 
 import core.*;
 import java.awt.Point;
+import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Stack;
-import utils.*;
 
 class Hand {
+
     private List<Card> cards;
 
     public Hand() {
@@ -40,7 +41,7 @@ class Hand {
     }
 
     public String RenderCards() {
-        return Card.getStackedCards(cards.toArray(Card[]::new));
+        return Card.getStackedCards(cards.toArray(Card[]::new), 5, 0);
     }
 }
 
@@ -97,7 +98,7 @@ public class PlayGameScreen extends Screen {
         got_cards[1].is_hidden = false;
         dealer_hand.AddCard(got_cards[0]);
         player_hand.AddCard(got_cards[1]);
-        
+
         got_cards[3].is_hidden = false;
         dealer_hand.AddCard(got_cards[2]);
         player_hand.AddCard(got_cards[3]);
@@ -108,21 +109,39 @@ public class PlayGameScreen extends Screen {
         InitializeCardDeck();
     }
 
-    private final UIObject dealer_ui_object = new UIObject(new Point(this.getSize().x / 2, 0),"");
-    private final UIObject player_ui_object = new UIObject(new Point(this.getSize().x / 2, 0),"");
+    private final UIObject dealer_ui_object = new UIObject(
+            new Point(this.getSize().x / 2, 0),
+            "",
+            new Point(0,2),
+            new Point2D.Float(0.5f, 0.0f)
+    );
+    private final UIObject player_ui_object = new UIObject(
+            new Point(this.getSize().x / 2, this.getSize().y),
+            "",
+            new Point(),
+            new Point2D.Float(0.5f, 0.7f)
+    );
 
-    private final List<UIObject> screen_ui = new ArrayList<>(List.of(dealer_ui_object,player_ui_object));
+    private final List<UIObject> screen_ui = new ArrayList<>(List.of(
+        dealer_ui_object,
+        player_ui_object,
+        UIObject.create(this.getSize().x, 0, "|\n".repeat(this.getSize().y)).setOffset(new Point(-1,0)),
+        UIObject.create(this.getSize().x / 2, 0, "Dealer Hand:").setAnchor(new Point2D.Float(0.5f,0.0f)),
+        UIObject.create(this.getSize().x / 2, (this.getSize().y / 2) + 4, "Your Hand:").setAnchor(new Point2D.Float(0.5f,0.0f))
+        ));
 
     @Override
     protected void Page() {
         InitializeGame();
+
+        
         String dealer_hand_rendered = dealer_hand.RenderCards();
         String player_hand_rendered = player_hand.RenderCards();
 
-        screen_ui.add(new UIObject(new Point(this.getSize().x,0), "|\n".repeat(this.getSize().y), new Point(-1,0)));
+        dealer_ui_object.setContent(dealer_hand_rendered);
+        player_ui_object.setContent(player_hand_rendered);
 
-        dealer_ui_object.setContent(dealer_hand_rendered).setOffset(new Point(-Display.maxLengthOfLine(dealer_hand_rendered) / 2, 0));
-        player_ui_object.setContent(player_hand_rendered).setOffset(new Point(-Display.maxLengthOfLine(dealer_hand_rendered) / 2, (this.getSize().y / 2) + 3));
+
 
         Screen.renderScreen(this, screen_ui.toArray(UIObject[]::new));
     }

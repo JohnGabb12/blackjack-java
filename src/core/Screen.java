@@ -2,6 +2,7 @@
 package core;
 
 import java.awt.Point;
+import java.awt.geom.Point2D;
 import java.util.Arrays;
 import utils.*;
 
@@ -21,41 +22,79 @@ public abstract class Screen {
     }
 
     public static void renderScreen(Screen screen, UIObject[] ui_objects) {
-        Display.clearScreen();
-        Point current_screen_size = screen.getSize();
+        if (screen == null) {
+            return;
+        }
 
-        char[][] buffer = new char[current_screen_size.y][current_screen_size.x];
-        for (int row = 0; row < current_screen_size.y; row++) {
+        Point current_screen_size = screen.getSize();
+        if (current_screen_size == null || current_screen_size.x <= 0 || current_screen_size.y <= 0) {
+            return;
+        }
+
+        Display.clearScreen();
+
+        int screen_width = current_screen_size.x;
+        int screen_height = current_screen_size.y;
+
+        char[][] buffer = new char[screen_height][screen_width];
+        for (int row = 0; row < screen_height; row++) {
             Arrays.fill(buffer[row], ' ');
         }
 
         if (ui_objects != null) {
             for (UIObject obj : ui_objects) {
-                if (obj == null || obj.getContent() == null || obj.getContent() == null) {
+                if (obj == null) {
                     continue;
                 }
 
-                String[] lines = obj.getContent().lines().toArray(String[]::new);
+                String content = obj.getContent();
+                Point pos = obj.getPosition();
+                Point2D.Float anchor = obj.getAnchor();
+                Point offset = obj.getOffset();
 
-                for (int y_offset = 0; y_offset < lines.length; y_offset++) {
-                    int y = obj.getPosition().y + y_offset + obj.getOffset().y;
-                    if (y < 0 || y >= current_screen_size.y) {
+                if (content == null || content.isEmpty() || pos == null || anchor == null || offset == null) {
+                    continue;
+                }
+
+                boolean transparent_spaces = !obj.isOpaque();
+                String[] lines = content.lines().toArray(String[]::new);
+                int max_width = 0;
+                for (String line : lines) {
+                    if (line.length() > max_width) {
+                        max_width = line.length();
+                    }
+                }
+
+                int object_height = lines.length;
+                int anchor_y = Math.round(object_height * anchor.y);
+                int anchor_x = Math.round(max_width * anchor.x);
+                int base_y = pos.y + offset.y - anchor_y;
+                int base_x = pos.x + offset.x - anchor_x;
+
+                for (int y_offset = 0; y_offset < object_height; y_offset++) {
+                    int y = base_y + y_offset;
+                    if (y < 0 || y >= screen_height) {
                         continue;
                     }
 
                     String line = lines[y_offset];
                     for (int x_offset = 0; x_offset < line.length(); x_offset++) {
-                        int x = obj.getPosition().x + x_offset + obj.getOffset().x;
-                        if (x >= 0 && x < current_screen_size.x) {
-                            buffer[y][x] = line.charAt(x_offset);
+                        char ch = line.charAt(x_offset);
+                        if (transparent_spaces && ch == ' ') {
+                            continue;
+                        }
+
+                        int x = base_x + x_offset;
+                        if (x >= 0 && x < screen_width) {
+                            buffer[y][x] = ch;
                         }
                     }
                 }
             }
         }
 
-        StringBuilder output = new StringBuilder(current_screen_size.y * (current_screen_size.x + 1));
-        for (int row = 0; row < current_screen_size.y; row++) {
+        StringBuilder output = new StringBuilder(screen_height * (screen_width + 1));
+        for (int row = 0; row < screen_height; row++) {
             output.append(buffer[row]).append('\n');
         }
         System.out.print(output);
