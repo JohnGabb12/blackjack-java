@@ -22,7 +22,7 @@ public class NewGameScreen extends Screen {
 
     @Override
     protected void Page() {
-        String centered_text = Display.centerString(BLACKJACK_GAME_BANNER + "\n\n\nPress Enter to Start.", getSize().x, getSize().y);
+        String centered_text = Display.centerString(BLACKJACK_GAME_BANNER + "\n\n\nPress Enter to Start.\nCtrl + C to exit", getSize().x, getSize().y);
 
         UIObject[] ui_objects = new UIObject[]{
             new UIObject(new Point(0,0), centered_text)

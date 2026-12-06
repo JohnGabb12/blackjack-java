@@ -44,7 +44,8 @@ public class Display {
             for (int i = 0; i < 50; i++) {
                 System.out.println(); // fallback
 
-                    }}
+            }
+        }
     }
 
     public static int maxLengthOfLine(String text) {
@@ -54,8 +55,24 @@ public class Display {
         return text.lines().mapToInt(String::length).max().orElse(0);
     }
 
+    public static boolean match(String text, String[] match_texts) {
+        boolean matches = false;
+        for (String item : match_texts) {
+            if (item != null && item.equals(text)) {
+                matches = true;
+                break;
+            }
+        }
+        return matches;
+    }
+
     public static void display(String text) {
         System.out.println(text);
+    }
+
+    public static String ask(String question) {
+        System.out.print(question + ": ");
+        return SCANNER.nextLine();
     }
 
     public static void awaitEnter() {

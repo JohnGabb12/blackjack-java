@@ -8,6 +8,13 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Stack;
+import utils.*;
+
+enum GameStandings {
+    PLAYER,
+    TIE,
+    DEALER
+};
 
 class Hand {
 
@@ -29,6 +36,9 @@ class Hand {
     public int[] Value() {
         int[] current_value = new int[2];
         for (Card card : this.cards) {
+            if (card.is_hidden) {
+                continue;
+            }
             if (card.getValue().length > 1) {
                 current_value[0] += card.getValue()[0];
                 current_value[1] += card.getValue()[1];
@@ -40,7 +50,15 @@ class Hand {
         return current_value;
     }
 
-    public String RenderCards() {
+    public int highestValue() {
+        int[] current_value = this.Value();
+        if (current_value[1] > 21) {
+            return current_value[0];
+        }
+        return current_value[0];
+    }
+
+    public String renderCards() {
         return Card.getStackedCards(cards.toArray(Card[]::new), 5, 0);
     }
 }
@@ -51,6 +69,36 @@ public class PlayGameScreen extends Screen {
     private final Stack<Card> shuffled_stack = new Stack<>();
     private final Hand dealer_hand = new Hand();
     private final Hand player_hand = new Hand();
+
+    private boolean player_turn = false;
+    private boolean player_stand = false;
+
+    private final String you_win_banner = """
+⠀⠀⠀⠘⣿⣿⡀⣿⣿⡇⠀⠀⠀⣰⣾⣿⣿⣷⡄⠀⠀⠀⢸⣿⣿⠀⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀⠘⣿⣿⠀⣼⣿⣧⢀⣿⣿⠁⠀⠀⢸⣿⣿⠀⠀⠀⣿⣿⣧⢸⣿⣿⠀⠀⠀⠀
+⠀⠀⠀⠀⢻⣿⣧⣿⣿⠀⠀⠀⠀⣿⣿⡇⢸⣿⣿⠀⠀⠀⢸⣿⣿⠀⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⣿⣿⡇⣿⣿⣿⢸⣿⣿⠀⠀⠀⢸⣿⣿⠀⠀⠀⣿⣿⣿⣸⣿⣿⠀⠀⠀⠀
+⠀⠀⠀⠀⠘⣿⣿⣿⡇⠀⠀⠀⠀⣿⣿⡇⢸⣿⣿⠀⠀⠀⢸⣿⣿⠀⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⢿⣿⡇⣿⣿⣿⢸⣿⡟⠀⠀⠀⢸⣿⣿⠀⠀⠀⣿⣿⣿⣿⣿⣿⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⢻⣿⣿⠀⠀⠀⠀⠀⣿⣿⡇⢸⣿⣿⠀⠀⠀⢸⣿⣿⠀⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⣿⣿⣿⣿⣿⡇⠀⠀⠀⢸⣿⣿⠀⠀⠀⣿⣿⣿⣿⣿⣿⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⢸⣿⣿⠀⠀⠀⠀⠀⣿⣿⡇⣸⣿⣿⠀⠀⠀⢸⣿⣿⢀⣿⣿⠃⠀⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⣿⠛⣿⣿⣿⠇⠀⠀⠀⢸⣿⣿⠀⠀⠀⣿⣿⡇⣿⣿⣿⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⢸⣿⣿⠀⠀⠀⠀⠀⠙⢿⣿⣿⡿⠃⠀⠀⠀⠈⠿⣿⣿⣿⠟⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⣿⣿⠀⣿⣿⣿⠀⠀⠀⠀⢸⣿⣿⠀⠀⠀⣿⣿⡇⢹⣿⣿⠀⠀⠀⠀
+    """;
+
+    private final String you_lose_banner = """
+⠀⢲⣶⡆⢰⣶⡖⠀⠀⠀⣰⣶⣶⣶⣶⡄⠀⠀⠀⣶⣶⠀⣶⣶⡆⠀⠀⠀⠀⠀⠀⠀⠀⢰⣶⣶⠀⠀⠀⠀⠀⢀⣶⣶⣶⣶⣦⠀⠀⠀⢠⣶⣶⣶⣶⡄⠀⠀⠀⣶⣶⣶⣶⡆⠀
+⠀⠘⣿⣿⣾⣿⠃⠀⠀⠀⣿⣿⡇⢹⣿⡇⠀⠀⠀⣿⣿⠀⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⠀⠀⠀⠀⠀⢸⣿⣿⠈⣿⣿⠀⠀⠀⢸⣿⣧⠸⠿⠟⠀⠀⠀⣿⣿⡏⠉⠁⠀
+⠀⠀⢻⣿⣿⡟⠀⠀⠀⠀⣿⣿⡇⢸⣿⡇⠀⠀⠀⣿⣿⠀⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⠀⠀⠀⠀⠀⢸⣿⣿⠀⣿⣿⠀⠀⠀⠈⢿⣿⣿⣦⠀⠀⠀⠀⣿⣿⣷⣶⡆⠀
+⠀⠀⠘⣿⣿⠇⠀⠀⠀⠀⣿⣿⡇⢸⣿⡇⠀⠀⠀⣿⣿⠀⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⠀⠀⠀⠀⠀⢸⣿⣿⠀⣿⣿⠀⠀⠀⣠⣤⡌⢿⣿⣷⠀⠀⠀⣿⣿⡏⠉⠁⠀
+⠀⠀⠀⣿⣿⠀⠀⠀⠀⠀⣿⣿⣇⣼⣿⡇⠀⠀⠀⣿⣿⣄⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⣀⣀⠀⠀⠀⢸⣿⣿⣠⣿⣿⠀⠀⠀⢹⣿⣧⣸⣿⣿⠀⠀⠀⣿⣿⣧⣤⣤⠀
+⠀⠀⠀⠿⠿⠀⠀⠀⠀⠀⠘⠻⠿⠿⠛⠀⠀⠀⠀⠙⠻⠿⠿⠛⠀⠀⠀⠀⠀⠀⠀⠀⠀⠸⠿⠿⠿⠿⠇⠀⠀⠀⠛⠿⠿⠟⠃⠀⠀⠀⠈⠻⠿⠿⠟⠃⠀⠀⠀⠿⠿⠿⠿⠿⠀
+    """;
+
+    private final String tie_banner = """
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⣿⣿⣿⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠉⣿⣿⡏⠉⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⠉⠉⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⣶⣶⡆⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⠛⠛⠃⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⣀⣀⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+    """;
 
     private void ShuffleIntoStack() {
         List<Card> temp_list = new ArrayList<>(List.of(deck_cards));
@@ -102,6 +150,8 @@ public class PlayGameScreen extends Screen {
         got_cards[3].is_hidden = false;
         dealer_hand.AddCard(got_cards[2]);
         player_hand.AddCard(got_cards[3]);
+
+        this.player_turn = true;
     }
 
     public PlayGameScreen(Point screen_size) {
@@ -112,7 +162,7 @@ public class PlayGameScreen extends Screen {
     private final UIObject dealer_ui_object = new UIObject(
             new Point(this.getSize().x / 2, 0),
             "",
-            new Point(0,2),
+            new Point(0, 2),
             new Point2D.Float(0.5f, 0.0f)
     );
     private final UIObject player_ui_object = new UIObject(
@@ -122,27 +172,129 @@ public class PlayGameScreen extends Screen {
             new Point2D.Float(0.5f, 0.7f)
     );
 
+    private final UIObject dealer_score = UIObject.create(this.getSize().x / 2, 1, "0").setAnchor(new Point2D.Float(0.5f, 0.0f));
+    private final UIObject player_score = UIObject.create(this.getSize().x / 2, (this.getSize().y / 2) + 5, "0").setAnchor(new Point2D.Float(0.5f, 0.0f));
+
     private final List<UIObject> screen_ui = new ArrayList<>(List.of(
-        dealer_ui_object,
-        player_ui_object,
-        UIObject.create(this.getSize().x, 0, "|\n".repeat(this.getSize().y)).setOffset(new Point(-1,0)),
-        UIObject.create(this.getSize().x / 2, 0, "Dealer Hand:").setAnchor(new Point2D.Float(0.5f,0.0f)),
-        UIObject.create(this.getSize().x / 2, (this.getSize().y / 2) + 4, "Your Hand:").setAnchor(new Point2D.Float(0.5f,0.0f))
-        ));
+            dealer_ui_object,
+            player_ui_object,
+            UIObject.create(this.getSize().x, 0, "|\n".repeat(this.getSize().y)).setOffset(new Point(-1, 0)),
+            UIObject.create(this.getSize().x / 2, 0, "Dealer Hand:").setAnchor(new Point2D.Float(0.5f, 0.0f)),
+            UIObject.create(this.getSize().x / 2, (this.getSize().y / 2) + 4, "Your Hand:").setAnchor(new Point2D.Float(0.5f, 0.0f)),
+            dealer_score,
+            player_score
+    ));
+
+    private String getValueStringHand(int[] current_value) {
+        String dealer_string = "";
+
+        if (current_value[0] != current_value[1]) {
+            if (current_value[0] > 21 && current_value[1] > 21) {
+                dealer_string = "Bust";
+            } else if (current_value[0] > 21) {
+                dealer_string = String.valueOf(current_value[1]);
+            } else if (current_value[1] > 21) {
+                dealer_string = String.valueOf(current_value[0]);
+            } else if (current_value[0] == 21 || current_value[1] == 21) {
+                dealer_string = "Blackjack";
+            } else {
+                dealer_string = String.valueOf(current_value[0]) + "/" + String.valueOf(current_value[1]);
+            }
+        }
+        return dealer_string;
+    }
 
     @Override
     protected void Page() {
         InitializeGame();
 
-        
-        String dealer_hand_rendered = dealer_hand.RenderCards();
-        String player_hand_rendered = player_hand.RenderCards();
+        GameStandings game_standing = null;
 
-        dealer_ui_object.setContent(dealer_hand_rendered);
-        player_ui_object.setContent(player_hand_rendered);
+        while (this.player_turn) {
 
+            int[] current_dealer_value = dealer_hand.Value();
+            int[] current_player_value = player_hand.Value();
 
+            String current_dealer_string = getValueStringHand(current_dealer_value);
+            String current_player_string = getValueStringHand(current_player_value);
 
-        Screen.renderScreen(this, screen_ui.toArray(UIObject[]::new));
+            dealer_score.setContent(current_dealer_string);
+            player_score.setContent(current_player_string);
+
+            String dealer_hand_rendered = dealer_hand.renderCards();
+            String player_hand_rendered = player_hand.renderCards();
+
+            dealer_ui_object.setContent(dealer_hand_rendered);
+            player_ui_object.setContent(player_hand_rendered);
+
+            Screen.renderScreen(this, screen_ui.toArray(UIObject[]::new));
+
+            if ("Bust".equals(current_player_string) || "Jackpot".equals(current_dealer_string)) {
+                this.player_turn = false;
+                game_standing = GameStandings.DEALER;
+                break;
+            } else if ("Bust".equals(current_dealer_string) || "Jackpot".equals(current_player_string)) {
+                this.player_turn = false;
+                game_standing = GameStandings.PLAYER;
+                break;
+            }
+
+            if (dealer_hand.highestValue() >= 17) {
+                this.player_turn = false;
+                if (dealer_hand.highestValue() < player_hand.highestValue()) {
+                    game_standing = GameStandings.PLAYER;
+                    break;
+                } else if (dealer_hand.highestValue() > player_hand.highestValue()) {
+                    game_standing = GameStandings.DEALER;
+                    break;
+                }
+                game_standing = GameStandings.TIE;
+                break;
+            }
+
+            if (!this.player_stand) {
+                boolean input_valid = false;
+                while (!input_valid) {
+                    String got_input = Display.ask("Hit or Stand?").strip().toLowerCase();
+
+                    boolean is_hit = Display.match(got_input, new String[]{
+                        "hit", "h", "hi", "hitt", "hhit", "hhi", "it", "itt"
+                    });
+                    boolean is_stand = Display.match(got_input, new String[]{
+                        "stand", "stan", "sta", "st", "s", "and", "tand", "standd", "stadd", "staand", "sstand", "staa", "nd", "ss", "sst"
+                    });
+
+                    if (is_hit || is_stand) {
+                        input_valid = true;
+                        if (is_stand) {
+                            this.player_stand = true;
+                            screen_ui.add(UIObject.create(this.getSize().x / 2, this.getSize().y, " Press enter to continue: ").setAnchor(new Point2D.Float(0.5f, 1)));
+                        } else {
+                            player_hand.AddCard(DrawCard());
+                        }
+                    }
+                }
+            } else {
+                Display.awaitEnter();
+                dealer_hand.AddCard(DrawCard());
+            }
+        }
+
+        screen_ui.clear();
+        UIObject standing_obj = UIObject.create(this.getSize().x / 2, this.getSize().y / 2, "").setAnchor(new Point2D.Float(0.5f, 0.5f));
+        screen_ui.add(standing_obj);
+        screen_ui.add(UIObject.create(this.getSize().x / 2, this.getSize().y, " Press enter to continue: ").setAnchor(new Point2D.Float(0.5f, 1f)));
+        switch (game_standing) {
+            case GameStandings.DEALER ->
+                standing_obj.setContent(you_lose_banner);
+            case GameStandings.PLAYER ->
+                standing_obj.setContent(you_win_banner);
+            case GameStandings.TIE ->
+                standing_obj.setContent(tie_banner);
+            case null ->
+                throw new AssertionError("null standings");
+            default ->
+                throw new AssertionError("standings a problem"); // what
+        }
     }
 }
