@@ -106,7 +106,7 @@ public class Card {
 
     public String getSmallCard() {
         String card_string = "+" + "-".repeat(10) + "+";
-        card_string += "\n|" + (is_hidden ? "/" : " ") + (is_hidden ? "/".repeat(10) : (this.rank + " ".repeat(!(this.rank.equals("10")) ? 8 : 7))) + "|";
+        card_string += "\n|" + (is_hidden ? "/" : " ") + (is_hidden ? "/".repeat(9) : (this.rank + " ".repeat(!(this.rank.equals("10")) ? 8 : 7))) + "|";
         card_string += "\n|" + (is_hidden ? "/" : " ").repeat(10) + "|";
         card_string += "\n|" + (is_hidden ? "/" : " ").repeat(10) + "|\n";
         card_string += new String[]{
@@ -120,7 +120,7 @@ public class Card {
         }).collect(Collectors.joining("\n"));
         card_string += "\n|" + (is_hidden ? "/" : " ").repeat(10) + "|";
         card_string += "\n|" + (is_hidden ? "/" : " ").repeat(10) + "|";
-        card_string += "\n|" + (is_hidden ? "/".repeat(10) : (" ".repeat(!(this.rank.equals("10")) ? 8 : 7) + this.rank)) + (is_hidden ? "/" : " ") + "|";
+        card_string += "\n|" + (is_hidden ? "/".repeat(9) : (" ".repeat(!(this.rank.equals("10")) ? 8 : 7) + this.rank)) + (is_hidden ? "/" : " ") + "|";
         card_string += "\n+" + "-".repeat(10) + "+";
 
         return card_string;
