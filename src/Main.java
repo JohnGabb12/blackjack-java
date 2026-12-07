@@ -23,17 +23,16 @@ public class Main {
     
      */
     private static void game(int repeat) {
+        if (repeat <= 0) {
+            return;
+        }
         NewGameScreen s = new NewGameScreen(SCREEN_SIZE);
         PlayGameScreen p = new PlayGameScreen(SCREEN_SIZE);
 
         s.displayScreen();
         p.displayScreen();
 
-        if (repeat > 0) {
-            return;
-        }
-
-        game(repeat--);
+        game(repeat - 1); 
     }
 
     /*

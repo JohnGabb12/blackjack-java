@@ -40,7 +40,7 @@ class Hand {
     public int[] Value() {
         int[] current_value = new int[2];
         for (Card card : this.cards) {
-            if (card.is_hidden) {
+            if (card.isHidden) {
                 continue;
             }
             if (card.getValue().length > 1) {
@@ -146,12 +146,12 @@ public class PlayGameScreen extends Screen {
             DrawCard()
         };
 
-        got_cards[0].is_hidden = false;
-        got_cards[1].is_hidden = false;
+        got_cards[0].isHidden = false;
+        got_cards[1].isHidden = false;
         dealer_hand.AddCard(got_cards[0]);
         player_hand.AddCard(got_cards[1]);
 
-        got_cards[3].is_hidden = false;
+        got_cards[3].isHidden = false;
         dealer_hand.AddCard(got_cards[2]);
         player_hand.AddCard(got_cards[3]);
 
