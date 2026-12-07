@@ -21,7 +21,7 @@ public class Card {
     }
 
     public String getSuite() {
-        return new String[]{"", "Spades", "Diamonds", "Hearts", "Clubs"}[this.suite <= 4 ? Math.max(0, this.suite) : 0];
+        return new String[]{"", "Spades", "Diamonds", "Hearts", "Clubs"}[(this.suite <= 4) ? Math.max(0, this.suite) : 0];
     }
 
     public String getRank() {
@@ -29,7 +29,7 @@ public class Card {
     }
 
     public int[] getValue() {
-        if (is_ace) {
+        if (this.is_ace) {
             return new int[]{1, 11};
         } else {
             return new int[]{this.value};
@@ -43,9 +43,9 @@ public class Card {
 
     public String getCard() {
         String card_string = "+" + "-".repeat(12) + "+";
-        card_string += "\n|" + (is_hidden ? "/" : " ") + (is_hidden ? "/".repeat(11) : (this.rank + " ".repeat(!(this.rank.equals("10")) ? 10 : 9))) + "|";
-        card_string += "\n|" + (is_hidden ? "/" : " ").repeat(12) + "|";
-        card_string += "\n|" + (is_hidden ? "/" : " ").repeat(12) + "|\n";
+        card_string += "\n|" + (this.is_hidden ? "/" : " ") + (this.is_hidden ? "/".repeat(11) : (this.rank + " ".repeat(!(this.rank.equals("10")) ? 10 : 9))) + "|";
+        card_string += "\n|" + (this.is_hidden ? "/" : " ").repeat(12) + "|";
+        card_string += "\n|" + (this.is_hidden ? "/" : " ").repeat(12) + "|\n";
         card_string += new String[]{
             "",
             SuiteSymbols.getSPADE_SYMBOL(),
@@ -53,11 +53,11 @@ public class Card {
             SuiteSymbols.getHEART_SYMBOL(),
             SuiteSymbols.getCLUB_SYMBOL()
         }[this.suite <= 4 ? Math.max(0, this.suite) : 0].lines().map(symbol_lines -> {
-            return "|" + (is_hidden ? "/" : " ").repeat(3) + (is_hidden ? "/".repeat(symbol_lines.length()) : symbol_lines) + (is_hidden ? "/" : " ").repeat(3) + "|";
+            return "|" + (this.is_hidden ? "/" : " ").repeat(3) + (this.is_hidden ? "/".repeat(symbol_lines.length()) : symbol_lines) + (is_hidden ? "/" : " ").repeat(3) + "|";
         }).collect(Collectors.joining("\n"));
-        card_string += "\n|" + (is_hidden ? "/" : " ").repeat(12) + "|";
-        card_string += "\n|" + (is_hidden ? "/" : " ").repeat(12) + "|";
-        card_string += "\n|" + (is_hidden ? "/".repeat(11) : (" ".repeat(!(this.rank.equals("10")) ? 10 : 9) + this.rank)) + (is_hidden ? "/" : " ") + "|";
+        card_string += "\n|" + (this.is_hidden ? "/" : " ").repeat(12) + "|";
+        card_string += "\n|" + (this.is_hidden ? "/" : " ").repeat(12) + "|";
+        card_string += "\n|" + (this.is_hidden ? "/".repeat(11) : (" ".repeat(!(this.rank.equals("10")) ? 10 : 9) + this.rank)) + (is_hidden ? "/" : " ") + "|";
         card_string += "\n+" + "-".repeat(12) + "+";
 
         return card_string;
@@ -65,9 +65,9 @@ public class Card {
 
     public String getSmallCard() {
         String card_string = "+" + "-".repeat(10) + "+";
-        card_string += "\n|" + (is_hidden ? "/" : " ") + (is_hidden ? "/".repeat(9) : (this.rank + " ".repeat(!(this.rank.equals("10")) ? 8 : 7))) + "|";
-        card_string += "\n|" + (is_hidden ? "/" : " ").repeat(10) + "|";
-        card_string += "\n|" + (is_hidden ? "/" : " ").repeat(10) + "|\n";
+        card_string += "\n|" + (this.is_hidden ? "/" : " ") + (this.is_hidden ? "/".repeat(9) : (this.rank + " ".repeat(!(this.rank.equals("10")) ? 8 : 7))) + "|";
+        card_string += "\n|" + (this.is_hidden ? "/" : " ").repeat(10) + "|";
+        card_string += "\n|" + (this.is_hidden ? "/" : " ").repeat(10) + "|\n";
         card_string += new String[]{
             "",
             SuiteSymbols.getSPADE_SYMBOL_SMALL(),
@@ -75,11 +75,11 @@ public class Card {
             SuiteSymbols.getHEART_SYMBOL_SMALL(),
             SuiteSymbols.getCLUB_SYMBOL_SMALL()
         }[this.suite <= 4 ? Math.max(0, this.suite) : 0].lines().map(symbol_lines -> {
-            return "|" + (is_hidden ? "/" : " ").repeat(3) + (is_hidden ? "/".repeat(symbol_lines.length()) : symbol_lines) + (is_hidden ? "/" : " ").repeat(3) + "|";
+            return "|" + (this.is_hidden ? "/" : " ").repeat(3) + (this.is_hidden ? "/".repeat(symbol_lines.length()) : symbol_lines) + (this.is_hidden ? "/" : " ").repeat(3) + "|";
         }).collect(Collectors.joining("\n"));
-        card_string += "\n|" + (is_hidden ? "/" : " ").repeat(10) + "|";
-        card_string += "\n|" + (is_hidden ? "/" : " ").repeat(10) + "|";
-        card_string += "\n|" + (is_hidden ? "/".repeat(9) : (" ".repeat(!(this.rank.equals("10")) ? 8 : 7) + this.rank)) + (is_hidden ? "/" : " ") + "|";
+        card_string += "\n|" + (this.is_hidden ? "/" : " ").repeat(10) + "|";
+        card_string += "\n|" + (this.is_hidden ? "/" : " ").repeat(10) + "|";
+        card_string += "\n|" + (this.is_hidden ? "/".repeat(9) : (" ".repeat(!(this.rank.equals("10")) ? 8 : 7) + this.rank)) + (this.is_hidden ? "/" : " ") + "|";
         card_string += "\n+" + "-".repeat(10) + "+";
 
         return card_string;
