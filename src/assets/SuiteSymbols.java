@@ -3,16 +3,16 @@ package assets;
 
 /*
 
-Content for the symbols on the cards.
+class SuiteSymbols contains the console-art suit symbols used by Card.
 
-*/
+ */
 public class SuiteSymbols {
-    
+
     /*
-    
-    Contents.
-    
-    */
+
+    Suit symbols.
+
+     */
     private static final String SPADE_SYMBOL = """
 ⠀⢀⣴⣷⣄⠀
 ⢰⣿⣿⣿⣿⣷
@@ -58,10 +58,10 @@ public class SuiteSymbols {
     """;
 
     /*
-    
+
     Getter methods.
-    
-    */
+
+     */
     public static String getSPADE_SYMBOL() {
         return SPADE_SYMBOL;
     }
