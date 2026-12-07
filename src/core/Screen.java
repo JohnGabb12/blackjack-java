@@ -17,10 +17,10 @@ public abstract class Screen {
     /*
     
     Screen properties:
-    - Point screen_size : Point containing x & y to determine width and height of the screen.
+    - Point SCREEN_SIZE : Point containing x & y to determine width and height of the screen.
 
      */
-    private final Point screen_size;
+    private final Point SCREEN_SIZE;
 
     /*
     
@@ -29,9 +29,9 @@ public abstract class Screen {
      */
     public Screen(Point screen_size) {
         if (screen_size == null) {
-            throw new IllegalArgumentException("screen_width cannot be empty.");
+            throw new IllegalArgumentException("screen_size cannot be null.");
         }
-        this.screen_size = screen_size;
+        this.SCREEN_SIZE = screen_size;
     }
 
     /*
@@ -40,7 +40,7 @@ public abstract class Screen {
     
      */
     public Point getSize() {
-        return this.screen_size;
+        return this.SCREEN_SIZE;
     }
 
     /*
@@ -132,25 +132,25 @@ public abstract class Screen {
 
     /*
     
-    void Page() is the default method which contains the contents of the screen.
+    void page() is the default method which contains the contents of the screen.
     You can render multiple times here. This method can be replaced.
     
      */
-    protected void Page() {
+    protected void page() {
         Screen.renderScreen(this,
                 new UIObject[]{
-                    UIObject.create(this.screen_size.x / 2, this.screen_size.y / 2, "default")
+                    UIObject.create(this.SCREEN_SIZE.x / 2, this.SCREEN_SIZE.y / 2, "default")
                 });
     }
 
     /*
     
-    void displayScreen() is the entrance method of the screen to access the logic of the Page method.
-    It must not contain any rendering and can be left alone to let it handle the Page call.
+    void displayScreen() is the entrance method of the screen to access the logic of the page method.
+    It must not contain any rendering and can be left alone to let it handle the page call.
 
     */
     public void displayScreen() {
-        Page();
+        page();
         Display.awaitEnter();
     }
 }

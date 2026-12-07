@@ -62,35 +62,35 @@ public class SuiteSymbols {
     Getter methods.
 
      */
-    public static String getSPADE_SYMBOL() {
+    public static String getSpadeSymbol() {
         return SPADE_SYMBOL;
     }
 
-    public static String getHEART_SYMBOL() {
+    public static String getHeartSymbol() {
         return HEART_SYMBOL;
     }
 
-    public static String getDIAMOND_SYMBOL() {
+    public static String getDiamondSymbol() {
         return DIAMOND_SYMBOL;
     }
 
-    public static String getCLUB_SYMBOL() {
+    public static String getClubSymbol() {
         return CLUB_SYMBOL;
     }
 
-    public static String getSPADE_SYMBOL_SMALL() {
+    public static String getSpadeSymbolSmall() {
         return SPADE_SYMBOL_SMALL;
     }
 
-    public static String getHEART_SYMBOL_SMALL() {
+    public static String getHeartSymbolSmall() {
         return HEART_SYMBOL_SMALL;
     }
 
-    public static String getDIAMOND_SYMBOL_SMALL() {
+    public static String getDiamondSymbolSmall() {
         return DIAMOND_SYMBOL_SMALL;
     }
 
-    public static String getCLUB_SYMBOL_SMALL() {
+    public static String getClubSymbolSmall() {
         return CLUB_SYMBOL_SMALL;
     }
 }

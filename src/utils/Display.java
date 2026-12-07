@@ -120,7 +120,7 @@ public class Display {
 
     /*
     
-    boolean display(String text) print() in a sense.
+    void display(String text) print() in a sense.
     - String text : text to display. 
 
      */
@@ -142,7 +142,7 @@ public class Display {
 
     /*
     
-    String awaitEnter() waits till the user presses the enter key.
+    void awaitEnter() waits till the user presses the enter key.
     Uses the SCANNER to wait for the enter key.
 
      */

@@ -17,8 +17,8 @@ public class NewGameScreen extends Screen {
     Constructor.
 
      */
-    public NewGameScreen(Point screenSize) {
-        super(screenSize);
+    public NewGameScreen(Point screen_size) {
+        super(screen_size);
     }
 
     /*
@@ -37,17 +37,17 @@ public class NewGameScreen extends Screen {
 
     /*
 
-    void Page() renders the opening banner and instructions.
+    void page() renders the opening banner and instructions.
 
      */
     @Override
-    protected void Page() {
-        String centeredText = Display.centerString(BLACKJACK_GAME_BANNER + "\n\n\nPress Enter to Start.\nCtrl + C to exit", getSize().x, getSize().y);
+    protected void page() {
+        String centered_text = Display.centerString(BLACKJACK_GAME_BANNER + "\n\n\nPress Enter to Start.\nCtrl + C to exit", getSize().x, getSize().y);
 
-        UIObject[] uiObjects = new UIObject[]{
-            new UIObject(new Point(0, 0), centeredText)
+        UIObject[] ui_objects = new UIObject[]{
+            new UIObject(new Point(0, 0), centered_text)
         };
 
-        Screen.renderScreen(this, uiObjects);
+        Screen.renderScreen(this, ui_objects);
     }
 }

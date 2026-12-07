@@ -26,11 +26,11 @@ public class Main {
         if (repeat <= 0) {
             return;
         }
-        NewGameScreen s = new NewGameScreen(SCREEN_SIZE);
-        PlayGameScreen p = new PlayGameScreen(SCREEN_SIZE);
+        NewGameScreen new_game_screen = new NewGameScreen(SCREEN_SIZE);
+        PlayGameScreen play_game_screen = new PlayGameScreen(SCREEN_SIZE);
 
-        s.displayScreen();
-        p.displayScreen();
+        new_game_screen.displayScreen();
+        play_game_screen.displayScreen();
 
         game(repeat - 1); 
     }

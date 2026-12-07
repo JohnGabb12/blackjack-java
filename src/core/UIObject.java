@@ -63,14 +63,14 @@ public class UIObject {
     
     */
     public static UIObject create(int pos_x, int pos_y, String content) {
-        UIObject new_UIObject =  new UIObject(
+        UIObject new_ui_object = new UIObject(
             new Point(pos_x, pos_y), // position
             content,                 // content
             new Point(),             // offset
             new Point2D.Float(),     // anchor
             false                    // opaque
         );
-        return new_UIObject;
+        return new_ui_object;
     }
 
     /*
