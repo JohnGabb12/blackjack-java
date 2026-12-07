@@ -1,54 +1,8 @@
 package core;
 
+import assets.*;
 import java.util.Arrays;
 import java.util.stream.Collectors;
-
-class SuiteSymbols {
-
-    final static String SPADE_SYMBOL = """
-⠀⢀⣴⣷⣄⠀
-⢰⣿⣿⣿⣿⣷
-⠀⠉⠼⠿⠌⠁
-    """;
-
-    final static String HEART_SYMBOL = """
-⢰⣿⣷⣴⣿⣷
-⠈⠻⣿⣿⡿⠋
-⠀⠀⠈⠋⠀⠀
-    """;
-
-    final static String DIAMOND_SYMBOL = """
-⠀⢀⣴⣷⣄⠀
-⠐⢿⣿⣿⣿⠗
-⠀⠀⠙⠟⠁⠀
-    """;
-
-    final static String CLUB_SYMBOL = """
-⠀⠀⢾⣿⠆⠀
-⢰⣿⣷⣷⣿⣷
-⠀⠉⠥⠧⠍⠁
-    """;
-
-    final static String SPADE_SYMBOL_SMALL = """
-⣠⣾⣷⣄
-⠙⣫⣝⠋
-    """;
-
-    final static String HEART_SYMBOL_SMALL = """
-⣾⣷⣾⣷
-⠈⠻⠟⠁
-    """;
-
-    final static String DIAMOND_SYMBOL_SMALL = """
-⣠⣾⣷⣄
-⠙⢿⡿⠋
-    """;
-
-    final static String CLUB_SYMBOL_SMALL = """
-⣀⢻⡟⣀
-⠛⣹⣏⠛
-    """;
-}
 
 public class Card {
 
@@ -94,10 +48,10 @@ public class Card {
         card_string += "\n|" + (is_hidden ? "/" : " ").repeat(12) + "|\n";
         card_string += new String[]{
             "",
-            SuiteSymbols.SPADE_SYMBOL,
-            SuiteSymbols.DIAMOND_SYMBOL,
-            SuiteSymbols.HEART_SYMBOL,
-            SuiteSymbols.CLUB_SYMBOL
+            SuiteSymbols.getSPADE_SYMBOL(),
+            SuiteSymbols.getDIAMOND_SYMBOL(),
+            SuiteSymbols.getHEART_SYMBOL(),
+            SuiteSymbols.getCLUB_SYMBOL()
         }[this.suite <= 4 ? Math.max(0, this.suite) : 0].lines().map(symbol_lines -> {
             return "|" + (is_hidden ? "/" : " ").repeat(3) + (is_hidden ? "/".repeat(symbol_lines.length()) : symbol_lines) + (is_hidden ? "/" : " ").repeat(3) + "|";
         }).collect(Collectors.joining("\n"));
@@ -116,10 +70,10 @@ public class Card {
         card_string += "\n|" + (is_hidden ? "/" : " ").repeat(10) + "|\n";
         card_string += new String[]{
             "",
-            SuiteSymbols.SPADE_SYMBOL_SMALL,
-            SuiteSymbols.DIAMOND_SYMBOL_SMALL,
-            SuiteSymbols.HEART_SYMBOL_SMALL,
-            SuiteSymbols.CLUB_SYMBOL_SMALL
+            SuiteSymbols.getSPADE_SYMBOL_SMALL(),
+            SuiteSymbols.getDIAMOND_SYMBOL_SMALL(),
+            SuiteSymbols.getHEART_SYMBOL_SMALL(),
+            SuiteSymbols.getCLUB_SYMBOL_SMALL()
         }[this.suite <= 4 ? Math.max(0, this.suite) : 0].lines().map(symbol_lines -> {
             return "|" + (is_hidden ? "/" : " ").repeat(3) + (is_hidden ? "/".repeat(symbol_lines.length()) : symbol_lines) + (is_hidden ? "/" : " ").repeat(3) + "|";
         }).collect(Collectors.joining("\n"));
